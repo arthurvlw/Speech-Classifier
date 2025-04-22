@@ -4,109 +4,97 @@ import os
 import math#added this for log
 from collections import defaultdict # added for error of missing words 
 
-class SpamDetector:
+class hateDetector:
     """
-    A spam detector implemented using Naive Bayes. 
+    A hate detector implemented using Naive Bayes. 
     Be sure to use instance variables (i.e. self.foo) to store data, do not 
     declare these variables outside of methods, as that will make them 
     static class variables.
     """
     
     def __init__(self):
-        self.spam_word_count = defaultdict(int)# how often word show up in spam messages
-        self.ham_word_count = defaultdict(int)
-        self.spam_count = 0 # number of spam messages
-        self.ham_count = 0
-        self.total_spam_words = 0 #log_p_word_given_spam
-        self.total_ham_words = 0
+        self.hate_word_count = defaultdict(int)# how often word show up in hate messages
+        self.non_hate_word_count = defaultdict(int)
+        self.hate_count = 0 # number of hate messages
+        self.non_hate_count = 0
+        self.total_hate_words = 0 #log_p_word_given_hate
+        self.total_non_hate_words = 0
         #pass
     
-    def train(self, spam_messages, ham_messages):
+    def train(self, hate_messages, non_hate_messages):
         """
         Count the number of times each word occurs in each set of messages
         in order to precompute the values for the methods below
         """
-        self.spam_count = len(spam_messages)
-        self.ham_count = len(ham_messages)
+        self.hate_count = len(hate_messages)
+        self.non_hate_count = len(non_hate_messages)
         
-        for message in spam_messages:
+        for message in hate_messages:
             for word in message:
-                self.spam_word_count[word] +=1
+                self.hate_word_count[word] +=1
         
-        for message in ham_messages:
+        for message in non_hate_messages:
             for word in message:
-                self.ham_word_count[word] +=1
+                self.non_hate_word_count[word] +=1
 
-        self.total_ham_words = sum(self.ham_word_count.values()) # gets total number of values from dictionary
-        self.total_spam_words = sum(self.spam_word_count.values())
+        self.total_non_hate_words = sum(self.non_hate_word_count.values()) # gets total number of values from dictionary
+        self.total_hate_words = sum(self.hate_word_count.values())
         #pass
     
-    def log_p_spam(self):
+    def log_p_hate(self):
         """
-        returns log p(spam)
+        returns log p(hate)
         this method should never return 0
         """
-        if self.spam_word_count == 0:
-            print("0 in log_p_spam")
-
-        return math.log(self.spam_count/ (self.spam_count + self.ham_count))
+        return math.log(self.hate_count/ (self.hate_count + self.non_hate_count))
         #pass
     
-    def log_p_ham(self):
+    def log_p_non_hate(self):
         """
-        returns log p(ham)
+        returns log p(non_hate)
         this method should never return 0
         """
-        if self.ham_word_count == 0:
-            print("0 in log_p_ham")
-
-        return math.log(self.ham_count/ (self.spam_count + self.ham_count))
+        return math.log(self.non_hate_count/ (self.hate_count + self.non_hate_count))
         #pass
     
-    def log_p_word_given_spam(self, word):
+    def log_p_word_given_hate(self, word):
         """
-        returns log p(word | spam)
+        returns log p(word | hate)
         this method should never return 0
         """ 
         # wordcount / total
-        wordcount = self.spam_word_count[word] + 1
-        total = self.total_spam_words + len(self.spam_word_count)
-        if wordcount == 0:
-            print("ERROR: returning 0 at log_p_word_given_spam")
-        
+        wordcount = self.hate_word_count[word] + 1
+        total = self.total_hate_words + len(self.hate_word_count)
         return math.log(wordcount/total)
 
         #pass
     
-    def log_p_word_given_ham(self, word):
+    def log_p_word_given_non_hate(self, word):
         """
-        returns log p(word | ham)
+        returns log p(word | non_hate)
         this method should never return 0
         """
         # wordcount / total
-        wordcount = self.ham_word_count[word] + 1
-        total = self.total_ham_words + len(self.ham_word_count)
-        if wordcount == 0:
-            print("ERROR: returning 0 at log_p_word_given_ham")
-        
+        wordcount = self.non_hate_word_count[word] + 1
+        total = self.total_non_hate_words + len(self.non_hate_word_count)
         return math.log(wordcount/total)
 
         #pass
     
-    def is_spam(self, message):
+    def is_hate(self, message):
         """
         Takes a list of words and returns True if the message is more likely
-        Spam than ham, and False otherwise
+        hate than non_hate, and False otherwise
         """
 
-        spam = self.log_p_spam()
-        ham = self.log_p_ham()
+        hate = self.log_p_hate()
+        non_hate = self.log_p_non_hate()
 
         for word in message:
-            spam += self.log_p_word_given_spam(word)
-            ham += self.log_p_word_given_ham(word)
+            hate += self.log_p_word_given_hate(word)
+            non_hate += self.log_p_word_given_non_hate(word)
         
-        if spam > ham:
+        if hate > non_hate:
             return True
         else:
             return False
@@ -120,7 +108,7 @@ class SpamDetector:
         """
         predictions = []
         for message in messages:
-            predictions.append(self.is_spam(message))
+            predictions.append(self.is_hate(message))
         return predictions
     
 def load(fname, stop_words):
@@ -150,7 +138,7 @@ def score(pred, true):
 # main method: don't edit
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        print("Please run as `python spam_detection.py datadir` where datadir "
+        print("Please run as `python hate_detection.py datadir` where datadir "
               + "is the directory with your data files")
     
     else:
@@ -158,13 +146,13 @@ if __name__ == '__main__':
     
         with open(os.path.join(data_dir, 'stop_words.txt'), encoding='latin1') as f:
             stop_words = set(f.read().split('\n'))
-        spam = load(os.path.join(data_dir, 'spam.txt'), stop_words)
-        ham = load(os.path.join(data_dir, 'ham.txt'), stop_words)
-        model = SpamDetector()
-        model.train(spam, ham)
+        hate = load(os.path.join(data_dir, 'hate.txt'), stop_words)
+        non_hate = load(os.path.join(data_dir, 'non_hate.txt'), stop_words)
+        model = hateDetector()
+        model.train(hate, non_hate)
         test = load(os.path.join(data_dir, 'test.txt'), stop_words)
         with open(os.path.join(data_dir, 'labels.txt')) as f:
-            labels = [a == 'Spam' for a in f.read().split('\n')]
+            labels = [a == 'hate' for a in f.read().split('\n')]
         predictions = model.predict_all(test)
         score(predictions, labels)
         #print("Score: ", score(predictions,labels)) #added for testing
