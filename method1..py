@@ -146,8 +146,8 @@ if __name__ == '__main__':
         with open(os.path.join('stop_words.txt'), encoding='latin1') as f:
             stop_words = set(f.read().split('\n'))
 
-        hate = load(os.path.join('hate.txt'), stop_words)
-        non_hate = load(os.path.join('non_hate.txt'), stop_words)
+        hate = load(os.path.join('hate_training.txt'), stop_words)
+        non_hate = load(os.path.join('nonhate_training.txt'), stop_words)
 
         model = hateDetector()
         model.train(hate, non_hate)
