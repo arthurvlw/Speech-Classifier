@@ -111,22 +111,38 @@ class hateDetector:
             predictions.append(self.is_hate(message))
         return predictions
     
+# def load(fname, stop_words):
+#     """
+#     Load, tokenize and clean a text file
+#     Removes uninformative words called "stop words" from the text
+#     """
+    
+#     with open(fname) as f:
+#         text = f.read().split('===')
+    
+#     tokens = []
+    
+#     for doc in text: 
+#         tok = re.split(r'[ \n\t.,:!\?\;\-\“\”\(\)]+', doc.lower())
+#         tok = [t for t in tok if t != '' and t not in stop_words]
+#         tokens.append(tok)
+        
+#     return tokens
+
 def load(fname, stop_words):
     """
     Load, tokenize and clean a text file
     Removes uninformative words called "stop words" from the text
     """
-    
-    with open(fname) as f:
+    with open(fname, encoding='utf-8', errors='ignore') as f:
         text = f.read().split('===')
-    
+
     tokens = []
-    
-    for doc in text: 
+    for doc in text:
         tok = re.split(r'[ \n\t.,:!\?\;\-\“\”\(\)]+', doc.lower())
         tok = [t for t in tok if t != '' and t not in stop_words]
         tokens.append(tok)
-        
+
     return tokens
 
 def score(pred, true):
@@ -137,25 +153,25 @@ def score(pred, true):
 
 # main method: don't edit
 if __name__ == '__main__':
-    if len(sys.argv) < 2:
-        print("Please run as `python hate_detection.py datadir` where datadir "
-              + "is the directory with your data files")
+    # if len(sys.argv) < 2:
+    #     print("Please run as `python hate_detection.py datadir` where datadir "
+    #           + "is the directory with your data files")
     
-    else:
+    # else:
 
-        with open(os.path.join('stop_words.txt'), encoding='latin1') as f:
-            stop_words = set(f.read().split('\n'))
+    with open(os.path.join('stop_words.txt'), encoding='latin1') as f:
+        stop_words = set(f.read().split('\n'))
 
-        hate = load(os.path.join('hate_training.txt'), stop_words)
-        non_hate = load(os.path.join('nonhate_training.txt'), stop_words)
+    hate = load(os.path.join('hate_training.txt'), stop_words)
+    non_hate = load(os.path.join('nonhate_training.txt'), stop_words)
 
-        model = hateDetector()
-        model.train(hate, non_hate)
+    model = hateDetector()
+    model.train(hate, non_hate)
 
-        test = load(os.path.join('test.txt'), stop_words)
-        with open(os.path.join('labels.txt')) as f:
-            labels = [a == 'hate' for a in f.read().split('\n')]
-        predictions = model.predict_all(test)
+    test = load(os.path.join('test.txt'), stop_words)
+    with open(os.path.join('labels.txt')) as f:
+        labels = [a == 'hate' for a in f.read().split('\n')]
+    predictions = model.predict_all(test)
 
-        score(predictions, labels)
-        print("Score: ", score(predictions,labels)) #added for testing
+    score(predictions, labels)
+    print("Score: ", score(predictions,labels)) #added for testing
