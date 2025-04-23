@@ -142,17 +142,20 @@ if __name__ == '__main__':
               + "is the directory with your data files")
     
     else:
-        data_dir = sys.argv[1]
-    
-        with open(os.path.join(data_dir, 'stop_words.txt'), encoding='latin1') as f:
+
+        with open(os.path.join('stop_words.txt'), encoding='latin1') as f:
             stop_words = set(f.read().split('\n'))
-        hate = load(os.path.join(data_dir, 'hate.txt'), stop_words)
-        non_hate = load(os.path.join(data_dir, 'non_hate.txt'), stop_words)
+
+        hate = load(os.path.join('hate.txt'), stop_words)
+        non_hate = load(os.path.join('non_hate.txt'), stop_words)
+
         model = hateDetector()
         model.train(hate, non_hate)
-        test = load(os.path.join(data_dir, 'test.txt'), stop_words)
-        with open(os.path.join(data_dir, 'labels.txt')) as f:
+
+        test = load(os.path.join('test.txt'), stop_words)
+        with open(os.path.join('labels.txt')) as f:
             labels = [a == 'hate' for a in f.read().split('\n')]
         predictions = model.predict_all(test)
+
         score(predictions, labels)
-        #print("Score: ", score(predictions,labels)) #added for testing
+        print("Score: ", score(predictions,labels)) #added for testing
