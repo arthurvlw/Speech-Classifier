@@ -135,7 +135,7 @@ def load(fname, stop_words):
     Removes uninformative words called "stop words" from the text
     """
     with open(fname, encoding='utf-8', errors='ignore') as f:
-        text = f.read().split('===')
+        text = f.read().splitlines()
 
     tokens = []
     for doc in text:
