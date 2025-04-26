@@ -173,5 +173,5 @@ if __name__ == '__main__':
         labels = [a == 'hate' for a in f.read().split('\n')]
     predictions = model.predict_all(test)
 
-    score(predictions, labels)
+    #score(predictions, labels)
     print("Score: ", score(predictions,labels)) #added for testing
