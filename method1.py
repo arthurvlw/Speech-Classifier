@@ -135,7 +135,7 @@ def load(fname, stop_words):
     Removes uninformative words called "stop words" from the text
     """
     with open(fname, encoding='utf-8', errors='ignore') as f:
-        text = f.read().split('===')
+        text = f.read().splitlines()
 
     tokens = []
     for doc in text:
@@ -173,5 +173,5 @@ if __name__ == '__main__':
         labels = [a == 'hate' for a in f.read().split('\n')]
     predictions = model.predict_all(test)
 
-    score(predictions, labels)
+    #score(predictions, labels)
     print("Score: ", score(predictions,labels)) #added for testing
