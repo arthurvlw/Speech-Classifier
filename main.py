@@ -33,7 +33,7 @@ txt = input("Enter text: ")
 vector = tfidf.transform([txt])
 pred = model.predict_proba(vector)[0]
 
-print(pred)
+print(f"{pred[1]:.2%} hate speech and", f"{pred[0]:.2%} not hate speech")
 
 
 
