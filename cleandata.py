@@ -1,3 +1,6 @@
+## For cleaning the csv file into easier to read files
+
+
 import re
 import csv
 
