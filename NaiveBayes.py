@@ -110,24 +110,6 @@ class hateDetector:
         for message in messages:
             predictions.append(self.is_hate(message))
         return predictions
-    
-# def load(fname, stop_words):
-#     """
-#     Load, tokenize and clean a text file
-#     Removes uninformative words called "stop words" from the text
-#     """
-    
-#     with open(fname) as f:
-#         text = f.read().split('===')
-    
-#     tokens = []
-    
-#     for doc in text: 
-#         tok = re.split(r'[ \n\t.,:!\?\;\-\“\”\(\)]+', doc.lower())
-#         tok = [t for t in tok if t != '' and t not in stop_words]
-#         tokens.append(tok)
-        
-#     return tokens
 
 def load(fname, stop_words):
     """
@@ -153,12 +135,6 @@ def score(pred, true):
 
 # main method: don't edit
 if __name__ == '__main__':
-    # if len(sys.argv) < 2:
-    #     print("Please run as `python hate_detection.py datadir` where datadir "
-    #           + "is the directory with your data files")
-    
-    # else:
-
     with open(os.path.join('stop_words.txt'), encoding='latin1') as f:
         stop_words = set(f.read().split('\n'))
 
@@ -173,5 +149,4 @@ if __name__ == '__main__':
         labels = [a == 'hate' for a in f.read().split('\n')]
     predictions = model.predict_all(test)
 
-    #score(predictions, labels)
     print("Score: ", score(predictions,labels)) #added for testing

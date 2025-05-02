@@ -28,7 +28,7 @@ tfidf = TfidfVectorizer() # makes vectors out of lists
 X_train_tfidf = tfidf.fit_transform(X_train)#learn vocab then makes vector
 test_tfidf = tfidf.transform(test_text)#turn into vector based on what was learned from 
 
-model = RandomForestClassifier(n_estimators=100, random_state=20)
+model = RandomForestClassifier(n_estimators=10, random_state=20)
 model.fit(X_train_tfidf, Y_train) # trains model by building decision trees 
 
 pred = model.predict(test_tfidf)
